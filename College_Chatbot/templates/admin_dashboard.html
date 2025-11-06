@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - College Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+      body {
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    background: url('/static/images/cosmic-bg.png') center/cover fixed;
+    position: relative;
+    overflow-x: hidden;
+    /* REMOVED ANIMATIONS TO FIX SHAKING */
+    letter-spacing: 0.01em;
+    line-height: 1.6;
+}
+
+        @keyframes cosmicDrift {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        @keyframes nebulaPulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.05); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-100px) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 20, 0.85);
+            z-index: 0;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: #22d3ee;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22d3ee;
+            animation: floatParticle linear infinite;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            background: rgba(15, 10, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #22d3ee;
+            text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+            letter-spacing: 0.02em;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 2px solid #22d3ee;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            letter-spacing: 0.01em;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+            color: #0a0514;
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.6);
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 100, 100, 0.1);
+            color: #ff6464;
+            border: 2px solid #ff6464;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 100, 100, 0.2);
+            transform: scale(1.05);
+        }
+
+        .section {
+            background: rgba(15, 10, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #22d3ee;
+            text-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+            letter-spacing: 0.02em;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #22d3ee;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .form-control, .form-select {
+            padding: 12px 18px;
+            background: rgba(15, 10, 30, 0.6);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 8px;
+            color: #e5e7eb;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            letter-spacing: 0.01em;
+        }
+
+        .form-control::placeholder {
+            color: rgba(229, 231, 235, 0.5);
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            background: rgba(15, 10, 30, 0.8);
+            border-color: #22d3ee;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .form-select option {
+            background: #0a0514;
+            color: #e5e7eb;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: #22d3ee;
+            border-bottom: 2px solid rgba(34, 211, 238, 0.3);
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            color: #e5e7eb;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.1);
+            letter-spacing: 0.01em;
+        }
+
+        tr:hover {
+            background: rgba(34, 211, 238, 0.05);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease-out;
+            letter-spacing: 0.01em;
+        }
+
+        .alert-success {
+            background: rgba(34, 211, 238, 0.1);
+            color: #22d3ee;
+            border-left-color: #22d3ee;
+        }
+
+        .alert-error {
+            background: rgba(255, 100, 100, 0.1);
+            color: #ff6464;
+            border-left-color: #ff6464;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(229, 231, 235, 0.7);
+            font-size: 14px;
+            letter-spacing: 0.01em;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Admin Dashboard</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('analytics') }}" class="btn btn-primary">📊 Analytics</a>
+                <form method="POST" action="{{ url_for('logout') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Schedule Management -->
+        <div class="section">
+            <h2>📚 Schedule Management</h2>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_schedule">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Course Name</label>
+                        <input type="text" name="course" class="form-control" placeholder="e.g., Data Structures" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Day</label>
+                        <select name="day" class="form-select" required>
+                            <option value="">Select day</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="text" name="time" class="form-control" placeholder="e.g., 10:00 AM" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Room</label>
+                        <input type="text" name="room" class="form-control" placeholder="e.g., A101" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Branch</label>
+                        <select name="branch" class="form-select" required>
+                            <option value="">Select branch</option>
+                            {% for b in branches %}
+                            <option value="{{ b }}">{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Schedule</button>
+            </form>
+
+            <div class="table-container">
+                {% if schedules %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th>Course</th>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Room</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in schedules %}
+                        <tr>
+                            <td>{{ s.branch }}</td>
+                            <td>{{ s.course }}</td>
+                            <td>{{ s.day }}</td>
+                            <td>{{ s.time }}</td>
+                            <td>{{ s.room }}</td>
+                            <td>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="action" value="delete_schedule">
+                                    <input type="hidden" name="id" value="{{ s.id }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No schedules added yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Clubs Management -->
+        <div class="section">
+            <h2>🎭 Clubs Management</h2>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_club">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Club Name</label>
+                        <input type="text" name="club_name" class="form-control" placeholder="e.g., Coding Club" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Brief Intro</label>
+                        <input type="text" name="club_intro" class="form-control" placeholder="Short description" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Domains</label>
+                        <input type="text" name="club_domains" class="form-control" placeholder="e.g., Coding, DSA, Web Dev" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Club</button>
+            </form>
+
+            <div class="table-container">
+                {% if clubs %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Introduction</th>
+                            <th>Domains</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in clubs %}
+                        <tr>
+                            <td>{{ c.name }}</td>
+                            <td>{{ c.brief_intro }}</td>
+                            <td>{{ c.domains }}</td>
+                            <td>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="action" value="delete_clubs">
+                                    <input type="hidden" name="id" value="{{ c.id }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No clubs added yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Restaurants -->
+        <div class="section">
+            <h2>🍽️ Restaurants</h2>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_restaurant">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Restaurant name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Cuisine</label>
+                        <input type="text" name="cuisine" class="form-control" placeholder="e.g., Italian, Chinese" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" name="address" class="form-control" placeholder="Full address" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <input type="number" step="0.1" name="rating" class="form-control" placeholder="e.g., 4.5" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Restaurant</button>
+            </form>
+
+            <div class="table-container">
+                {% if restaurants %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Cuisine</th>
+                            <th>Address</th>
+                            <th>Rating</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in restaurants %}
+                        <tr>
+                            <td>{{ r.name }}</td>
+                            <td>{{ r.cuisine }}</td>
+                            <td>{{ r.address }}</td>
+                            <td>⭐ {{ r.rating }}</td>
+                            <td>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="action" value="delete_restaurants">
+                                    <input type="hidden" name="id" value="{{ r.id }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No restaurants added yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hostels -->
+        <div class="section">
+            <h2>🏠 Hostels</h2>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_hostel">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Hostel name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" name="address" class="form-control" placeholder="Full address" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Capacity</label>
+                        <input type="number" name="capacity" class="form-control" placeholder="e.g., 200" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Hostel</button>
+            </form>
+
+            <div class="table-container">
+                {% if hostels %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Address</th>
+                            <th>Capacity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in hostels %}
+                        <tr>
+                            <td>{{ h.name }}</td>
+                            <td>{{ h.address }}</td>
+                            <td>{{ h.capacity }} students</td>
+                            <td>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="action" value="delete_hostels">
+                                    <input type="hidden" name="id" value="{{ h.id }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No hostels added yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Gyms -->
+        <div class="section">
+            <h2>💪 Gyms</h2>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_gym">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Gym name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" name="address" class="form-control" placeholder="Full address" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Features</label>
+                        <input type="text" name="features" class="form-control" placeholder="e.g., Cardio, Weights, Yoga" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Gym</button>
+            </form>
+
+            <div class="table-container">
+                {% if gyms %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Address</th>
+                            <th>Features</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in gyms %}
+                        <tr>
+                            <td>{{ g.name }}</td>
+                            <td>{{ g.address }}</td>
+                            <td>{{ g.features }}</td>
+                            <td>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="action" value="delete_gyms">
+                                    <input type="hidden" name="id" value="{{ g.id }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No gyms added yet</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 3 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                
+                const duration = Math.random() * 4 + 3;
+                particle.style.animationDuration = duration + 's';
+                
+                const delay = Math.random() * 5;
+                particle.style.animationDelay = delay + 's';
+                
+                const drift = (Math.random() - 0.5) * 100;
+                particle.style.setProperty('--drift', drift + 'px');
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+        });
+    </script>
+</body>
+</html>

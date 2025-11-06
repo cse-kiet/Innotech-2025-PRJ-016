@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - College Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+body {
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    background: url('/static/images/cosmic-bg.png') center/cover fixed;
+    position: relative;
+    overflow-x: hidden;
+    /* REMOVED ANIMATIONS TO FIX SHAKING */
+    letter-spacing: 0.01em;
+    line-height: 1.6;
+}
+
+
+        @keyframes cosmicDrift {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        @keyframes nebulaPulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.05); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-100px) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 20, 0.85);
+            z-index: 0;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: #22d3ee;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22d3ee;
+            animation: floatParticle linear infinite;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            background: rgba(15, 10, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #22d3ee;
+            text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+            letter-spacing: 0.02em;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 2px solid #22d3ee;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            letter-spacing: 0.01em;
+            background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+            color: #0a0514;
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.6);
+            transform: scale(1.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(15, 10, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            animation: slideIn 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(34, 211, 238, 0.5);
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: rgba(229, 231, 235, 0.7);
+            margin-bottom: 10px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            color: #22d3ee;
+            text-shadow: 0 0 15px rgba(34, 211, 238, 0.5);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .section {
+            background: rgba(15, 10, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            animation: slideIn 0.7s ease-out;
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #22d3ee;
+            text-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+            letter-spacing: 0.02em;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(34, 211, 238, 0.1);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: #22d3ee;
+            border-bottom: 2px solid rgba(34, 211, 238, 0.3);
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            color: #e5e7eb;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.1);
+            letter-spacing: 0.01em;
+        }
+
+        tr:hover {
+            background: rgba(34, 211, 238, 0.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(229, 231, 235, 0.7);
+            font-size: 14px;
+            letter-spacing: 0.01em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(34, 211, 238, 0.15);
+            color: #22d3ee;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            letter-spacing: 0.01em;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 Analytics Dashboard</h1>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn">← Back to Dashboard</a>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Chats</h3>
+                <div class="stat-value">{{ total_chats }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Users</h3>
+                <div class="stat-value">{{ active_users }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg. Chats/User</h3>
+                <div class="stat-value">{{ (total_chats / active_users)|round(1) if active_users > 0 else 0 }}</div>
+            </div>
+        </div>
+
+        <!-- Top Questions -->
+        <div class="section">
+            <h2>🔥 Top Questions (Most Asked)</h2>
+            <div class="table-container">
+                {% if top_questions %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Frequency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in top_questions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ q.question }}</td>
+                            <td><span class="badge">{{ q.freq }} times</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No questions asked yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Top Users -->
+        <div class="section">
+            <h2>👥 Most Active Users</h2>
+            <div class="table-container">
+                {% if top_users %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>College ID</th>
+                            <th>Total Chats</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in top_users %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ u.name }}</td>
+                            <td>{{ u.college_id }}</td>
+                            <td><span class="badge">{{ u.chat_count }} chats</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No users have chatted yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Daily Activity (Last 7 Days) -->
+        <div class="section">
+            <h2>📈 Daily Activity (Last 7 Days)</h2>
+            <div class="table-container">
+                {% if daily_stats %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Chats</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in daily_stats %}
+                        <tr>
+                            <td>{{ d.date }}</td>
+                            <td><span class="badge">{{ d.count }} chats</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No activity in the last 7 days</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 3 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                
+                const duration = Math.random() * 4 + 3;
+                particle.style.animationDuration = duration + 's';
+                
+                const delay = Math.random() * 5;
+                particle.style.animationDelay = delay + 's';
+                
+                const drift = (Math.random() - 0.5) * 100;
+                particle.style.setProperty('--drift', drift + 'px');
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+        });
+    </script>
+</body>
+</html>
